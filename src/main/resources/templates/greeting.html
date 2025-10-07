@@ -3,13 +3,52 @@
 <head>
     <title>Getting Started: Handling Form Submission</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+
 </head>
 <body>
 <h1>Form</h1>
-<form action="#" th:action="@{/greeting}" th:object="${greeting}" method="post">
+<form id="myForm" action="#" th:action="@{/greeting}" th:object="${greeting}" method="post">
     <p>Id: <input type="text" th:field="*{id}" /></p>
     <p>Message: <input type="text" th:field="*{content}" /></p>
     <p><input type="submit" value="Submit" /> <input type="reset" value="Reset" /></p>
+
+    <script>
+        // From Gemini using the prompt: "how can I add a custom header when submitting an html form"
+        document.getElementById('myForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            // ➡️ Get the form data
+            const form = event.target;
+            const formData = new FormData(form);
+
+            // 🛠️ Prepare custom headers
+            const customHeaders = new Headers();
+            customHeaders.append('Content-Type', 'application/x-www-form-urlencoded');
+            customHeaders.append('X-Travle-user-uuid', 'your-secret-token-12345');
+            const urlEncodedData = new URLSearchParams(formData).toString();
+
+            // 📡 Submit the data using fetch
+            fetch(form.action || window.location.href, { // Use the form's action or current URL
+                method: form.method || 'POST',          // Use the form's method or POST
+                headers: customHeaders,
+                body: urlEncodedData                    // The data to send
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.text();
+                })
+                .then(data => {
+                    console.log('Success:', data);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+        });
+    </script>
 </form>
+
 </body>
 </html>
