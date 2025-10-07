@@ -16,13 +16,16 @@ public class MainController {
 
     @GetMapping("/greeting")
     public String greetingForm(Model model) {
+        logger.info(">>>>> In Greeting Form");
         model.addAttribute("greeting", new Greeting());
         return "greeting";
     }
 
     @PostMapping("/greeting")
     public String greetingSubmit(@ModelAttribute Greeting greeting,
-                                 @RequestHeader(value="X-Travle-user-uuid", required = false, defaultValue = "") String authToken, Model model) {
+                                 @RequestHeader(value="X-Travle-user-uuid", required = false, defaultValue = "") String authToken,
+                                 Model model) {
+        logger.info(">>>>> In Greeting Submit");
         logger.info("AuthToken: "  + authToken);
 
         model.addAttribute("greeting", greeting);
